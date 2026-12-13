@@ -12,51 +12,28 @@ html, body {
   margin: 0;
   width: 100%;
   height: 100%;
-  background: #050505;
+  background: #000;
   overflow: hidden;
 }
 
-#screen {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 #hazer {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-#error {
-  display: none;
-  color: #ff3030;
-  font: 18px Arial;
-  text-align: center;
-  padding: 20px;
 }
 </style>
 </head>
 <body>
 
-<div id="screen">
-  <img id="hazer" src="./hazer.png" alt="HAZER PRO">
-  <div id="error">HAZER PRO görseli yüklenemedi. hazer.png dosyasını kontrol et.</div>
-</div>
-
-<script>
-const image = document.getElementById("hazer");
-const error = document.getElementById("error");
-
-image.onerror = () => {
-  image.style.display = "none";
-  error.style.display = "block";
-};
-</script>
+<img
+  id="hazer"
+  src="https://raw.githubusercontent.com/recepyorur21-cloud/hazer-pro/8edb474b547f4000f364bceecb45886f2ec3591e/Hazer.png"
+  alt="HAZER PRO"
+>
 
 </body>
 </html>
+
 
 

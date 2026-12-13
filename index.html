@@ -5,20 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HAZER PRO</title>
-
 <style>
 * { box-sizing: border-box; }
-
 html, body {
   margin: 0;
   width: 100%;
   height: 100%;
   background: black;
   color: white;
-  overflow: hidden;
   font-family: Arial, sans-serif;
+  overflow: hidden;
 }
-
 #hazer {
   width: 100%;
   height: 100%;
@@ -26,46 +23,49 @@ html, body {
   position: absolute;
   inset: 0;
 }
-
 #panel {
   position: absolute;
-  bottom: 35px;
-  left: 0;
+  z-index: 2;
+  bottom: 25px;
   width: 100%;
   text-align: center;
-  z-index: 2;
+  padding: 10px;
 }
-
 #status {
+  margin-bottom: 12px;
   color: white;
-  font-size: 17px;
-  margin-bottom: 15px;
   text-shadow: 0 0 10px red;
 }
-
+#heard {
+  color: #ff5555;
+  min-height: 22px;
+  margin-bottom: 12px;
+}
 button {
   background: #b00000;
   color: white;
   border: 1px solid red;
   border-radius: 30px;
-  padding: 15px 35px;
-  font-size: 17px;
+  padding: 15px 30px;
+  font-size: 16px;
 }
 </style>
 </head>
-
 <body>
 
 <img id="hazer"
-src="https://raw.githubusercontent.com/recepyorur21-cloud/hazer-pro/8edb474b547f4000f364bceecb45886f2ec3591e/Hazer.png">
+src="https://raw.githubusercontent.com/recepyorur21-cloud/hazer-pro/8edb474b547f4000f364bceecb45886f2ec3591e/Hazer.png"
+alt="HAZER PRO">
 
 <div id="panel">
   <div id="status">HAZER PRO HAZIR</div>
+  <div id="heard"></div>
   <button id="start">MİKROFONU AÇ</button>
 </div>
 
 <script>
 const statusText = document.getElementById("status");
+const heard = document.getElementById("heard");
 const button = document.getElementById("start");
 
 const SpeechRecognition =
@@ -73,61 +73,70 @@ const SpeechRecognition =
   window.webkitSpeechRecognition;
 
 let recognition;
-let active = false;
-let sleeping = false;
+let listening = false;
 
 if (!SpeechRecognition) {
   statusText.textContent =
-    "Tarayıcı ses tanımayı desteklemiyor.";
+    "Bu tarayıcı ses tanımayı desteklemiyor.";
   button.disabled = true;
 } else {
   recognition = new SpeechRecognition();
   recognition.lang = "tr-TR";
   recognition.continuous = true;
   recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
-    active = true;
-    button.textContent = "DİNLEME AÇIK";
     statusText.textContent = "HAZER SENİ DİNLİYOR";
+    button.textContent = "DİNLEMEYİ DURDUR";
   };
 
   recognition.onresult = (event) => {
-    const result =
-      event.results[event.results.length - 1][0]
-      .transcript.toLocaleLowerCase("tr-TR");
+    const text = event.results[
+      event.results.length - 1
+    ][0].transcript.toLocaleLowerCase("tr-TR");
 
-    if (result.includes("hazere güneş battı")) {
-      sleeping = true;
-      statusText.textContent = "HAZER UYKU MODUNDA";
-    }
+    heard.textContent = "Algılanan: " + text;
 
-    else if (
-      result.includes("hazere güneş doğdu")
-    ) {
-      sleeping = false;
+    if (text.includes("hazere güneş battı")) {
+      statusText.textContent = "UYKU MODU";
+    } else if (text.includes("hazere güneş doğdu")) {
       statusText.textContent = "HAZER PRO AKTİF";
-    }
-
-    else if (result.includes("hazer uyan")) {
-      sleeping = false;
+    } else if (text.includes("hazer uyan")) {
       statusText.textContent = "HAZER UYANDI";
     }
   };
 
-  recognition.onerror = () => {
+  recognition.onerror = (event) => {
     statusText.textContent =
-      "Mikrofon hatası. Yeniden başlat.";
+      "HATA: " + event.error;
   };
 
   recognition.onend = () => {
-    active = false;
     button.textContent = "MİKROFONU AÇ";
+    if (listening) {
+      statusText.textContent =
+        "Dinleme sona erdi. Tekrar aç.";
+      listening = false;
+    }
   };
 
   button.onclick = () => {
-    if (!active) {
-      recognition.start();
+    if (listening) {
+      listening = false;
+      recognition.stop();
+      statusText.textContent = "DİNLEME DURDURULDU";
+      button.textContent = "MİKROFONU AÇ";
+    } else {
+      try {
+        listening = true;
+        recognition.start();
+        statusText.textContent = "BAĞLANIYOR...";
+      } catch (error) {
+        listening = false;
+        statusText.textContent =
+          "BAŞLATMA HATASI: " + error.message;
+      }
     }
   };
 }
